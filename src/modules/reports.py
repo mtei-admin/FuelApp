@@ -202,7 +202,8 @@ def _build_report_csv(rows: List[Dict]) -> bytes:
         "Status Group",
         "Invoice #",
         "Requested By",
-        "Created",
+        "PO Date",
+        "Receipt Date",
     ])
     for row in rows:
         unit = (row.get("unit") or "").strip() or "liters"
@@ -231,7 +232,8 @@ def _build_report_csv(rows: List[Dict]) -> bytes:
             row.get("status_group") or "",
             row.get("invoice_number") or "",
             row.get("requester_name") or "",
-            row.get("created_at") or "",
+            row.get("po_created_at") or "",
+            row.get("received_date") or "",
         ])
     return buffer.getvalue().encode("utf-8-sig")
 

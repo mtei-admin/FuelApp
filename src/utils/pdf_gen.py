@@ -759,7 +759,8 @@ REPORT_PDF_TEMPLATE = Template(
                     <thead>
                         <tr>
                             <th class="col-serial">PO No.</th>
-                            <th class="col-date">Date</th>
+                            <th class="col-date">PO Date</th>
+                            <th class="col-date">Receipt Date</th>
                             <th class="col-plate">Plate</th>
                             <th class="col-qty">Qty</th>
                             <th class="col-price right">Unit Price</th>
@@ -773,7 +774,8 @@ REPORT_PDF_TEMPLATE = Template(
                         {% for row in sub.rows %}
                         <tr>
                             <td class="col-serial">{{ row.po_reference or "" }}</td>
-                            <td class="col-date">{{ row.created_at_display or "" }}</td>
+                            <td class="col-date">{{ row.po_date_display or "" }}</td>
+                            <td class="col-date">{{ row.receipt_date_display or "" }}</td>
                             <td class="col-plate">{{ row.plate_number or "" }}</td>
                             <td class="col-qty">{{ row.qty_display }}</td>
                             <td class="col-price right">{{ row.price_display }}</td>
@@ -784,7 +786,7 @@ REPORT_PDF_TEMPLATE = Template(
                         </tr>
                         {% endfor %}
                         <tr class="subtotal-row">
-                            <td colspan="6" class="right">Subtotal ({{ sub.label }})</td>
+                            <td colspan="7" class="right">Subtotal ({{ sub.label }})</td>
                             <td class="col-total right">Php{{ "%.2f"|format(sub.total) }}</td>
                             <td colspan="2"></td>
                         </tr>
@@ -796,7 +798,8 @@ REPORT_PDF_TEMPLATE = Template(
                     <thead>
                         <tr>
                             <th class="col-serial">PO No.</th>
-                            <th class="col-date">Date</th>
+                            <th class="col-date">PO Date</th>
+                            <th class="col-date">Receipt Date</th>
                             <th class="col-plate">Plate</th>
                             <th class="col-qty">Qty</th>
                             <th class="col-price right">Unit Price</th>
@@ -810,7 +813,8 @@ REPORT_PDF_TEMPLATE = Template(
                         {% for row in group.rows %}
                         <tr>
                             <td class="col-serial">{{ row.po_reference or "" }}</td>
-                            <td class="col-date">{{ row.created_at_display or "" }}</td>
+                            <td class="col-date">{{ row.po_date_display or "" }}</td>
+                            <td class="col-date">{{ row.receipt_date_display or "" }}</td>
                             <td class="col-plate">{{ row.plate_number or "" }}</td>
                             <td class="col-qty">{{ row.qty_display }}</td>
                             <td class="col-price right">{{ row.price_display }}</td>
@@ -830,7 +834,8 @@ REPORT_PDF_TEMPLATE = Template(
             <thead>
                 <tr>
                     <th class="col-serial">PO No.</th>
-                    <th class="col-date">Date</th>
+                    <th class="col-date">PO Date</th>
+                    <th class="col-date">Receipt Date</th>
                     <th class="col-plate">Plate</th>
                     <th class="col-qty">Qty</th>
                     <th class="col-price right">Unit Price</th>
@@ -844,7 +849,8 @@ REPORT_PDF_TEMPLATE = Template(
                 {% for row in rows %}
                 <tr>
                     <td class="col-serial">{{ row.po_reference or "" }}</td>
-                    <td class="col-date">{{ row.created_at_display or "" }}</td>
+                    <td class="col-date">{{ row.po_date_display or "" }}</td>
+                    <td class="col-date">{{ row.receipt_date_display or "" }}</td>
                     <td class="col-plate">{{ row.plate_number or "" }}</td>
                     <td class="col-qty">{{ row.qty_display }}</td>
                     <td class="col-price right">{{ row.price_display }}</td>
@@ -889,11 +895,14 @@ def _normalize_report_row(r: Dict[str, Any]) -> Dict[str, Any]:
         price_display = ""
     tp = r.get("total_price")
     total_display = f"Php{float(tp):,.2f}" if tp is not None else "—"
-    raw_created = r.get("created_at") or ""
-    created_at_display = raw_created[:10] if len(raw_created) >= 10 else raw_created
+    raw_po = r.get("po_created_at") or ""
+    raw_receipt = r.get("received_date") or ""
+    po_date_display = raw_po[:10] if len(raw_po) >= 10 else raw_po
+    receipt_date_display = raw_receipt[:10] if len(raw_receipt) >= 10 else raw_receipt
     return {
         "serial_number": r.get("serial_number"),
-        "created_at_display": created_at_display,
+        "po_date_display": po_date_display,
+        "receipt_date_display": receipt_date_display,
         "plate_number": r.get("plate_number"),
         "qty_display": qty_display,
         "price_display": price_display,

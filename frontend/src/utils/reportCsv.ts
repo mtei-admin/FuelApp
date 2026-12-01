@@ -13,8 +13,8 @@ const REPORT_CSV_HEADERS = [
   "Invoice #",
   "CC Stmt #",
   "Requested By",
-  "Requested",
   "PO Date",
+  "Receipt Date",
 ] as const;
 
 function csvCell(value: unknown): string {
@@ -74,8 +74,8 @@ export function buildReportCsv(rows: Record<string, unknown>[]): string {
         row.invoice_number ?? "",
         row.cc_statement_reference ?? "",
         row.requester_name ?? "",
-        row.created_at ?? "",
         row.po_created_at ?? "",
+        row.received_date ?? "",
       ]
         .map(csvCell)
         .join(","),

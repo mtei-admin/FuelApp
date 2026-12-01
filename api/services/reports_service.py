@@ -217,7 +217,7 @@ def build_report_csv(rows: List[Dict[str, Any]]) -> bytes:
     writer.writerow([
         "PO No.", "Plate", "Quantity", "Unit Price", "Unit", "Total Price", "Vendor",
         "Status Group", "Payment", "Invoice #", "CC Stmt #",
-        "Requested By", "Requested", "PO Date",
+        "Requested By", "PO Date", "Receipt Date",
     ])
     for row in rows:
         qty, unit = _report_quantity_and_unit(row)
@@ -235,7 +235,7 @@ def build_report_csv(rows: List[Dict[str, Any]]) -> bytes:
             row.get("invoice_number") or "",
             row.get("cc_statement_reference") or "",
             row.get("requester_name") or "",
-            row.get("created_at") or "",
             row.get("po_created_at") or "",
+            row.get("received_date") or "",
         ])
     return buffer.getvalue().encode("utf-8-sig")

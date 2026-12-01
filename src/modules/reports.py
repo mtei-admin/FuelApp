@@ -205,11 +205,16 @@ def _build_report_csv(rows: List[Dict]) -> bytes:
         "Created",
     ])
     for row in rows:
-        qty = row.get("quantity") or ""
         unit = (row.get("unit") or "").strip() or "liters"
-        if str(unit).upper() == "FULLTANK":
+        status = str(row.get("status") or row.get("status_group") or "").strip().lower()
+        actual = row.get("actual_quantity")
+        if status in {"received", "billed"} and actual not in (None, ""):
+            qty = actual
+        elif unit.upper() == "FULLTANK":
             qty = "Full Tank"
             unit = "FULLTANK"
+        else:
+            qty = row.get("quantity") or ""
         writer.writerow([
             row.get("po_reference") or "",
             row.get("plate_number") or "",

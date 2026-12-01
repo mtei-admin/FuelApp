@@ -1,3 +1,4 @@
+2026-12-01 | Reports | CSV and PDF quantity for Received and Billed uses the receipt quantity. Other statuses stay on the requested quantity.
 2026-10-13 | Fleet | PMS schedule also stores interval kilometers and the last odometer. Due status still follows the next due date.
 2026-10-13 | Fleet | PMS job lines no longer include an Item no. field.
 2026-10-13 | Master Data | Service Centers tab: name, address, and contact number. Names are unique. Deactivate and reactivate; no hard delete.

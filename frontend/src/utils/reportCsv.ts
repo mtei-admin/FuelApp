@@ -44,9 +44,13 @@ function paymentLabel(row: Record<string, unknown>): string {
 export function buildReportCsv(rows: Record<string, unknown>[]): string {
   const lines: string[] = [REPORT_CSV_HEADERS.map(csvCell).join(",")];
   for (const row of rows) {
-    let qty: unknown = row.quantity ?? "";
+    const status = String(row.status ?? row.status_group ?? "").trim().toLowerCase();
+    const actual = row.actual_quantity;
     let unit = String(row.unit ?? "").trim() || "liters";
-    if (unit.toUpperCase() === "FULLTANK") {
+    let qty: unknown = row.quantity ?? "";
+    if ((status === "received" || status === "billed") && actual != null && actual !== "") {
+      qty = actual;
+    } else if (unit.toUpperCase() === "FULLTANK") {
       qty = "Full Tank";
       unit = "FULLTANK";
     }

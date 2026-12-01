@@ -184,6 +184,23 @@ def build_report(
     }
 
 
+def _report_quantity_and_unit(row: Dict[str, Any]) -> tuple[Any, str]:
+    """
+    Quantity shown on the report export.
+
+    Received and Billed use the receipt quantity when it is stored.
+    Every other status keeps the requested quantity.
+    """
+    unit = (row.get("unit") or "").strip() or "liters"
+    status = str(row.get("status") or row.get("status_group") or "").strip().lower()
+    actual = row.get("actual_quantity")
+    if status in {"received", "billed"} and actual not in (None, ""):
+        return actual, unit
+    if unit.upper() == "FULLTANK":
+        return "Full Tank", "FULLTANK"
+    return row.get("quantity") or "", unit
+
+
 def build_report_csv(rows: List[Dict[str, Any]]) -> bytes:
     """Build CSV bytes from report rows."""
     buffer = io.StringIO()
@@ -194,11 +211,7 @@ def build_report_csv(rows: List[Dict[str, Any]]) -> bytes:
         "Requested By", "Requested", "PO Date",
     ])
     for row in rows:
-        qty = row.get("quantity") or ""
-        unit = (row.get("unit") or "").strip() or "liters"
-        if str(unit).upper() == "FULLTANK":
-            qty = "Full Tank"
-            unit = "FULLTANK"
+        qty, unit = _report_quantity_and_unit(row)
         payment = _payment_label(row)
         writer.writerow([
             row.get("po_reference") or "",

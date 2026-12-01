@@ -866,13 +866,18 @@ REPORT_PDF_TEMPLATE = Template(
 
 def _normalize_report_row(r: Dict[str, Any]) -> Dict[str, Any]:
     """Normalize a requisition row for report PDF display fields."""
-    unit = (r.get("unit") or "").strip().upper()
-    if unit == "FULLTANK":
+    unit = (r.get("unit") or "").strip()
+    status = str(r.get("status") or r.get("status_group") or "").strip().lower()
+    actual = r.get("actual_quantity")
+    if status in {"received", "billed"} and actual not in (None, ""):
+        qty_display = actual
+        unit_display = unit or "liters"
+    elif unit.upper() == "FULLTANK":
         qty_display = "Full Tank"
         unit_display = "FULLTANK"
     else:
         qty_display = r.get("quantity") or ""
-        unit_display = (r.get("unit") or "liters").strip()
+        unit_display = unit or "liters"
     tp = r.get("total_price")
     total_display = f"Php{float(tp):,.2f}" if tp is not None else "—"
     raw_created = r.get("created_at") or ""

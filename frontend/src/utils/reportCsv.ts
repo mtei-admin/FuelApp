@@ -50,6 +50,7 @@ export function buildReportCsv(rows: Record<string, unknown>[]): string {
     let qty: unknown = row.quantity ?? "";
     if ((status === "received" || status === "billed") && actual != null && actual !== "") {
       qty = actual;
+      unit = "ltrs";
     } else if (unit.toUpperCase() === "FULLTANK") {
       qty = "Full Tank";
       unit = "FULLTANK";

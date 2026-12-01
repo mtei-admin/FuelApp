@@ -188,14 +188,14 @@ def _report_quantity_and_unit(row: Dict[str, Any]) -> tuple[Any, str]:
     """
     Quantity shown on the report export.
 
-    Received and Billed use the receipt quantity when it is stored.
-    Every other status keeps the requested quantity.
+    Received and Billed use the receipt quantity and liters when a receipt
+    quantity is stored. Every other status keeps the requested quantity and unit.
     """
     unit = (row.get("unit") or "").strip() or "liters"
     status = str(row.get("status") or row.get("status_group") or "").strip().lower()
     actual = row.get("actual_quantity")
     if status in {"received", "billed"} and actual not in (None, ""):
-        return actual, unit
+        return actual, "ltrs"
     if unit.upper() == "FULLTANK":
         return "Full Tank", "FULLTANK"
     return row.get("quantity") or "", unit

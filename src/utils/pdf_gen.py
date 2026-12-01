@@ -871,7 +871,7 @@ def _normalize_report_row(r: Dict[str, Any]) -> Dict[str, Any]:
     actual = r.get("actual_quantity")
     if status in {"received", "billed"} and actual not in (None, ""):
         qty_display = actual
-        unit_display = unit or "liters"
+        unit_display = "ltrs"
     elif unit.upper() == "FULLTANK":
         qty_display = "Full Tank"
         unit_display = "FULLTANK"

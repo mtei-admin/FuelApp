@@ -210,6 +210,7 @@ def _build_report_csv(rows: List[Dict]) -> bytes:
         actual = row.get("actual_quantity")
         if status in {"received", "billed"} and actual not in (None, ""):
             qty = actual
+            unit = "ltrs"
         elif unit.upper() == "FULLTANK":
             qty = "Full Tank"
             unit = "FULLTANK"

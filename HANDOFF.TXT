@@ -64,7 +64,7 @@ Current State:
 
 - Reports Module:
   * Status-based summaries (Pending, Approved, PO Generated, Released, Received, Billed, Cancelled, Paid CC).
-  * Filters: plate, vendor, status (single-select), from/to date; CSV/PDF use same filters. Received and Billed quantity on those downloads is the receipt quantity, and the unit is ltrs.
+  * Filters: plate, vendor, status (single-select), from/to date; CSV/PDF use same filters. Received and Billed quantity on those downloads is the receipt quantity, the unit is ltrs, and Unit Price is the receipt price. The Status column is not on the download.
   * Cost totals and grand totals per status group.
   * Billed items sorted by invoice number.
 

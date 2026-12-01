@@ -735,10 +735,10 @@ REPORT_PDF_TEMPLATE = Template(
             .col-date { width: 8%; }
             .col-plate { width: 8%; }
             .col-qty { width: 8%; }
-            .col-unit { width: 8%; }
+            .col-price { width: 9%; }
+            .col-unit { width: 7%; }
             .col-total { width: 10%; }
-            .col-vendor { width: 17%; }
-            .col-status { width: 9%; }
+            .col-vendor { width: 18%; }
             .col-po { width: 14%; }
             .col-inv { width: 13%; }
             .right { text-align: right; }
@@ -762,10 +762,10 @@ REPORT_PDF_TEMPLATE = Template(
                             <th class="col-date">Date</th>
                             <th class="col-plate">Plate</th>
                             <th class="col-qty">Qty</th>
+                            <th class="col-price right">Unit Price</th>
                             <th class="col-unit">Unit</th>
                             <th class="col-total right">Total</th>
                             <th class="col-vendor">Vendor</th>
-                            <th class="col-status">Status</th>
                             <th class="col-inv">Invoice #</th>
                         </tr>
                     </thead>
@@ -776,17 +776,17 @@ REPORT_PDF_TEMPLATE = Template(
                             <td class="col-date">{{ row.created_at_display or "" }}</td>
                             <td class="col-plate">{{ row.plate_number or "" }}</td>
                             <td class="col-qty">{{ row.qty_display }}</td>
+                            <td class="col-price right">{{ row.price_display }}</td>
                             <td class="col-unit">{{ row.unit_display }}</td>
                             <td class="col-total right">{{ row.total_display }}</td>
                             <td class="col-vendor">{{ row.vendor_name or "" }}</td>
-                            <td class="col-status">{{ row.status or "" }}</td>
                             <td class="col-inv">{{ row.invoice_number or "" }}</td>
                         </tr>
                         {% endfor %}
                         <tr class="subtotal-row">
-                            <td colspan="5" class="right">Subtotal ({{ sub.label }})</td>
+                            <td colspan="6" class="right">Subtotal ({{ sub.label }})</td>
                             <td class="col-total right">Php{{ "%.2f"|format(sub.total) }}</td>
-                            <td colspan="3"></td>
+                            <td colspan="2"></td>
                         </tr>
                     </tbody>
                 </table>
@@ -799,10 +799,10 @@ REPORT_PDF_TEMPLATE = Template(
                             <th class="col-date">Date</th>
                             <th class="col-plate">Plate</th>
                             <th class="col-qty">Qty</th>
+                            <th class="col-price right">Unit Price</th>
                             <th class="col-unit">Unit</th>
                             <th class="col-total right">Total</th>
                             <th class="col-vendor">Vendor</th>
-                            <th class="col-status">Status</th>
                             <th class="col-inv">Invoice #</th>
                         </tr>
                     </thead>
@@ -813,10 +813,10 @@ REPORT_PDF_TEMPLATE = Template(
                             <td class="col-date">{{ row.created_at_display or "" }}</td>
                             <td class="col-plate">{{ row.plate_number or "" }}</td>
                             <td class="col-qty">{{ row.qty_display }}</td>
+                            <td class="col-price right">{{ row.price_display }}</td>
                             <td class="col-unit">{{ row.unit_display }}</td>
                             <td class="col-total right">{{ row.total_display }}</td>
                             <td class="col-vendor">{{ row.vendor_name or "" }}</td>
-                            <td class="col-status">{{ row.status or "" }}</td>
                             <td class="col-inv">{{ row.invoice_number or "" }}</td>
                         </tr>
                         {% endfor %}
@@ -833,10 +833,10 @@ REPORT_PDF_TEMPLATE = Template(
                     <th class="col-date">Date</th>
                     <th class="col-plate">Plate</th>
                     <th class="col-qty">Qty</th>
+                    <th class="col-price right">Unit Price</th>
                     <th class="col-unit">Unit</th>
                     <th class="col-total right">Total</th>
                     <th class="col-vendor">Vendor</th>
-                    <th class="col-status">Status</th>
                     <th class="col-inv">Invoice #</th>
                 </tr>
             </thead>
@@ -847,10 +847,10 @@ REPORT_PDF_TEMPLATE = Template(
                     <td class="col-date">{{ row.created_at_display or "" }}</td>
                     <td class="col-plate">{{ row.plate_number or "" }}</td>
                     <td class="col-qty">{{ row.qty_display }}</td>
+                    <td class="col-price right">{{ row.price_display }}</td>
                     <td class="col-unit">{{ row.unit_display }}</td>
                     <td class="col-total right">{{ row.total_display }}</td>
                     <td class="col-vendor">{{ row.vendor_name or "" }}</td>
-                    <td class="col-status">{{ row.status or "" }}</td>
                     <td class="col-inv">{{ row.invoice_number or "" }}</td>
                 </tr>
                 {% endfor %}
@@ -878,6 +878,15 @@ def _normalize_report_row(r: Dict[str, Any]) -> Dict[str, Any]:
     else:
         qty_display = r.get("quantity") or ""
         unit_display = unit or "liters"
+    actual_price = r.get("actual_unit_price")
+    if status in {"received", "billed"} and actual_price not in (None, ""):
+        price_value = actual_price
+    else:
+        price_value = r.get("unit_price")
+    try:
+        price_display = f"{float(price_value):,.2f}" if price_value not in (None, "") else ""
+    except (TypeError, ValueError):
+        price_display = ""
     tp = r.get("total_price")
     total_display = f"Php{float(tp):,.2f}" if tp is not None else "—"
     raw_created = r.get("created_at") or ""
@@ -887,6 +896,7 @@ def _normalize_report_row(r: Dict[str, Any]) -> Dict[str, Any]:
         "created_at_display": created_at_display,
         "plate_number": r.get("plate_number"),
         "qty_display": qty_display,
+        "price_display": price_display,
         "unit_display": unit_display,
         "total_display": total_display,
         "vendor_name": r.get("vendor_name"),

@@ -1,3 +1,4 @@
+2026-12-01 | Reports | CSV and PDF drop the Status column and add Unit Price after Qty. Received and Billed use the receipt unit price.
 2026-12-01 | Reports | Received and Billed unit on the CSV and PDF is ltrs, matching the receipt quantity.
 2026-12-01 | Reports | CSV and PDF quantity for Received and Billed uses the receipt quantity. Other statuses stay on the requested quantity.
 2026-10-13 | Fleet | PMS schedule also stores interval kilometers and the last odometer. Due status still follows the next due date.

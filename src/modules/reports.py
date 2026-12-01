@@ -195,10 +195,10 @@ def _build_report_csv(rows: List[Dict]) -> bytes:
         "PO No.",
         "Plate",
         "Quantity",
+        "Unit Price",
         "Unit",
         "Total Price",
         "Vendor",
-        "Status",
         "Status Group",
         "Invoice #",
         "Requested By",
@@ -208,6 +208,8 @@ def _build_report_csv(rows: List[Dict]) -> bytes:
         unit = (row.get("unit") or "").strip() or "liters"
         status = str(row.get("status") or row.get("status_group") or "").strip().lower()
         actual = row.get("actual_quantity")
+        actual_price = row.get("actual_unit_price")
+        unit_price = row.get("unit_price") or ""
         if status in {"received", "billed"} and actual not in (None, ""):
             qty = actual
             unit = "ltrs"
@@ -216,14 +218,16 @@ def _build_report_csv(rows: List[Dict]) -> bytes:
             unit = "FULLTANK"
         else:
             qty = row.get("quantity") or ""
+        if status in {"received", "billed"} and actual_price not in (None, ""):
+            unit_price = actual_price
         writer.writerow([
             row.get("po_reference") or "",
             row.get("plate_number") or "",
             qty,
+            unit_price,
             unit,
             row.get("total_price") or "",
             row.get("vendor_name") or "",
-            row.get("status") or "",
             row.get("status_group") or "",
             row.get("invoice_number") or "",
             row.get("requester_name") or "",

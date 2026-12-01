@@ -201,13 +201,22 @@ def _report_quantity_and_unit(row: Dict[str, Any]) -> tuple[Any, str]:
     return row.get("quantity") or "", unit
 
 
+def _report_unit_price(row: Dict[str, Any]) -> Any:
+    """Receipt price for Received and Billed; requested price for every other status."""
+    status = str(row.get("status") or row.get("status_group") or "").strip().lower()
+    actual_price = row.get("actual_unit_price")
+    if status in {"received", "billed"} and actual_price not in (None, ""):
+        return actual_price
+    return row.get("unit_price") or ""
+
+
 def build_report_csv(rows: List[Dict[str, Any]]) -> bytes:
     """Build CSV bytes from report rows."""
     buffer = io.StringIO()
     writer = csv.writer(buffer)
     writer.writerow([
-        "PO No.", "Plate", "Quantity", "Unit", "Total Price", "Vendor",
-        "Status", "Status Group", "Payment", "Invoice #", "CC Stmt #",
+        "PO No.", "Plate", "Quantity", "Unit Price", "Unit", "Total Price", "Vendor",
+        "Status Group", "Payment", "Invoice #", "CC Stmt #",
         "Requested By", "Requested", "PO Date",
     ])
     for row in rows:
@@ -217,10 +226,10 @@ def build_report_csv(rows: List[Dict[str, Any]]) -> bytes:
             row.get("po_reference") or "",
             row.get("plate_number") or "",
             qty,
+            _report_unit_price(row),
             unit,
             row.get("total_price") or "",
             row.get("vendor_name") or "",
-            row.get("status") or "",
             row.get("status_group") or "",
             payment,
             row.get("invoice_number") or "",

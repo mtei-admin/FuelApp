@@ -4,10 +4,10 @@ const REPORT_CSV_HEADERS = [
   "PO No.",
   "Plate",
   "Quantity",
+  "Unit Price",
   "Unit",
   "Total Price",
   "Vendor",
-  "Status",
   "Status Group",
   "Payment",
   "Invoice #",
@@ -46,8 +46,10 @@ export function buildReportCsv(rows: Record<string, unknown>[]): string {
   for (const row of rows) {
     const status = String(row.status ?? row.status_group ?? "").trim().toLowerCase();
     const actual = row.actual_quantity;
+    const receiptPrice = row.actual_unit_price;
     let unit = String(row.unit ?? "").trim() || "liters";
     let qty: unknown = row.quantity ?? "";
+    let unitPrice: unknown = row.unit_price ?? "";
     if ((status === "received" || status === "billed") && actual != null && actual !== "") {
       qty = actual;
       unit = "ltrs";
@@ -55,15 +57,18 @@ export function buildReportCsv(rows: Record<string, unknown>[]): string {
       qty = "Full Tank";
       unit = "FULLTANK";
     }
+    if ((status === "received" || status === "billed") && receiptPrice != null && receiptPrice !== "") {
+      unitPrice = receiptPrice;
+    }
     lines.push(
       [
         row.po_reference ?? "",
         row.plate_number ?? "",
         qty,
+        unitPrice,
         unit,
         row.total_price ?? "",
         row.vendor_name ?? "",
-        row.status ?? "",
         row.status_group ?? "",
         paymentLabel(row),
         row.invoice_number ?? "",
